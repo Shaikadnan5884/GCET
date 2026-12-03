@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Ambulance Smart System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- ========================================== -->
+    <!-- GOOGLE MAPS API KEY INSTRUCTION            -->
+    <!-- ========================================== -->
+    <!-- REPLACE "YOUR_API_KEY_HERE" WITH YOUR KEY  -->
+    <!-- ========================================== -->
+    <script
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDnh5VDCO5tOJVqclJAmeyM6QhK_vJT2LQ&libraries=places,marker&v=weekly&callback=initMap"
+        async defer></script>
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-card panel">
+            <div class="logo" style="justify-content: center; margin-bottom: 20px;">
+                <div class="pulse-ring"></div>
+                <h1>DRIVER LOGIN</h1>
+            </div>
+            <form id="loginForm" class="patient-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="e.g. driver1" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div id="loginError" class="status-msg text-danger" style="text-align: center; margin-bottom: 15px;"></div>
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                    <span class="btn-text">AUTHENTICATE</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="app-container d-none" id="appContainer">
+        <header class="app-header">
+            <div class="logo">
+                <div class="pulse-ring"></div>
+                <h1>E-AMBULANCE <span class="badge">ACTIVE</span></h1>
+            </div>
+            <div class="time-display" id="timeDisplay">00:00:00</div>
+        </header>
+
+        <main class="content">
+            <!-- Left Column: Map & Destination -->
+            <section class="panel map-panel">
+                <div class="panel-header">
+                    <h2>Select Destination</h2>
+                </div>
+
+                <div class="search-container">
+                    <select id="hospitalSearch" class="hospital-dropdown">
+                        <option value="">Locating nearby hospitals...</option>
+                    </select>
+                    <button class="btn-icon" id="searchBtn" title="Refresh Location">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
+                            fill="none">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path
+                                d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z">
+                            </path>
+                            <path d="M2 12h20"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="quick-select d-none" id="dynamicQuickSelect">
+                    <!-- Dynamically populated chips will go here if needed later -->
+                </div>
+
+                <div class="map-container">
+                    <div id="map" class="map-placeholder">
+                        <p>Map will render here when Google API key is active</p>
+                        <svg viewBox="0 0 24 24" width="48" height="48" stroke="rgba(255,255,255,0.4)"
+                            stroke-width="1.5" fill="none">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="selected-hospital-card d-none" id="hospitalCard">
+                    <h3 id="hospitalNameDisplay">Selected Hospital</h3>
+                    <p class="hospital-eta" id="hospitalEtaDisplay">ETA: Calculating...</p>
+                </div>
+            </section>
+
+            <!-- Right Column: Patient Info & Controls -->
+            <section class="panel info-panel">
+                <div class="panel-header">
+                    <h2>Patient Details <span class="badge"
+                            style="background: rgba(239, 68, 68, 0.2); color: var(--danger); border-color: rgba(239, 68, 68, 0.4);">REQUIRED</span>
+                    </h2>
+                </div>
+
+                <form id="patientForm" class="patient-form">
+                    <div class="form-group">
+                        <label for="patientName">Name</label>
+                        <input type="text" id="patientName" placeholder="e.g. John Doe" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patientCondition">Condition / Problem</label>
+                        <input type="text" id="patientCondition" placeholder="e.g. Suspected Heart Attack" required>
+                    </div>
+
+                    <div class="vitals-grid">
+                        <div class="form-group">
+                            <label for="vitalTemp">Temp (°C)</label>
+                            <input type="number" id="vitalTemp" placeholder="37.0" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vitalBP">BP</label>
+                            <input type="text" id="vitalBP" placeholder="120/80" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vitalWeight">Weight (kg)</label>
+                            <input type="number" id="vitalWeight" placeholder="70" required>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="divider"></div>
+
+                <div class="action-controls">
+                    <div class="toggle-container">
+                        <div class="toggle-text">
+                            <strong>Send Information</strong>
+                            <p>Send patient info securely to Dummy Hospital</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="notifyToggle" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+
+                    <div id="statusMessage" class="status-msg"></div>
+
+                    <button class="btn-primary" id="startTripBtn">
+                        <span class="btn-text">START TRIP</span>
+                        <svg class="btn-icon-right" viewBox="0 0 24 24" width="24" height="24" stroke="currentColor"
+                            stroke-width="2" fill="none">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+
+                    <button class="btn-danger d-none" id="endTripBtn">
+                        <span class="btn-text">ARRIVED / END TRIP</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Native Routing handled by app.js Map Directions Service -->
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
