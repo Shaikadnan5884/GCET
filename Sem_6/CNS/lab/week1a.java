@@ -1,12 +1,11 @@
+//Ceaser Ciper Week1 a
 package CNS;
 import java.io.*;
 import java.util.*;
 
 public class CeaserCiperW1a {
 	public static int Ceaser(int p,int k) {
-		int ans;
-		int a=(p+k);
-		ans = Math.floorMod(a, 26);
+		int ans = Math.floorMod((p+k), 26);
 		return ans;
 	}
 	public static void main(String[] args) {
